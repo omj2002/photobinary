@@ -54,13 +54,13 @@ export const BUILTIN_PRESETS: StudioPreset[] = [
   {
     id: 'matrix-green',
     name: 'Matrix Green',
-    description: 'Classic phosphor terminal rain on obsidian black.',
+    description: 'Controlled phosphor green digits on deep obsidian.',
     accent: '#22c55e',
     settings: {
-      numbers: { mode: 'digits', density: 76, fontSize: 11, mappingMode: 'edge-aware' },
-      color: { mode: 'matrix-green', backgroundColor: '#020804' },
-      image: { contrast: 32, brightness: 4, sharpness: 30, invert: false },
-      animation: { preset: 'matrix-rain', speed: 1.1, revealDuration: 6 },
+      numbers: { mode: 'digits', density: 82, fontSize: 10, mappingMode: 'edge-aware', facialDetail: 78, edgeIntensity: 60 },
+      color: { mode: 'matrix-green', backgroundColor: '#050a06' },
+      image: { contrast: 24, brightness: 4, sharpness: 30, invert: false },
+      animation: { preset: 'matrix-rain', speed: 1.0, revealDuration: 6, movement: 20 },
     },
   },
   {

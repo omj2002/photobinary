@@ -18,10 +18,10 @@ export class NumberEngineService {
     settings: StudioSettings,
     progress: number, // 0..1 across revealDuration
     timeSeconds: number,
-    options?: { transparentBackground?: boolean }
+    options?: { transparentBackground?: boolean; sourceImage?: HTMLImageElement | null }
   ): void {
-    const { canvasWidth, canvasHeight, cells, cols, rows } = grid;
-    const { numbers, color, animation } = settings;
+    const { canvasWidth, canvasHeight, cells, cols, rows, cellWidth, cellHeight } = grid;
+    const { numbers, image, color, animation } = settings;
     const transparent = options?.transparentBackground ?? color.transparentBackground;
 
     ctx.save();
@@ -32,14 +32,32 @@ export class NumberEngineService {
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
     }
 
-    const baseFontSize = numbers.fontSize;
+    // Optional subtle original-photo blend underneath (does not overpower the digits)
+    if (
+      options?.sourceImage &&
+      image.blendMode !== 'none' &&
+      image.originalBlend > 0
+    ) {
+      ctx.save();
+      const blendAlpha = clamp(image.originalBlend / 100, 0, 0.65);
+      ctx.globalAlpha = blendAlpha;
+      if (image.blendMode === 'highlights') {
+        ctx.globalCompositeOperation = 'screen';
+      }
+      ctx.drawImage(options.sourceImage, 0, 0, canvasWidth, canvasHeight);
+      ctx.restore();
+    }
+
+    // Clamp rendered font size to cell dimensions to prevent overlapping clutter
+    const maxNonOverlapSize = Math.min(cellWidth * 1.18, cellHeight * 1.02);
+    const baseFontSize = Math.min(numbers.fontSize, Math.max(5.5, maxNonOverlapSize));
     const moveFactor = animation.movement / 100;
     const particleFactor = animation.particleIntensity / 100;
     const randomMove = animation.randomMovement ? 1 : 0;
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `600 ${baseFontSize}px ${numbers.fontFamily}`;
+    ctx.font = `600 ${baseFontSize.toFixed(1)}px ${numbers.fontFamily}`;
 
     const glitchSliceActive =
       animation.preset === 'glitch-reveal' && progress < 0.92;
@@ -48,14 +66,14 @@ export class NumberEngineService {
     for (let i = 0; i < cells.length; i++) {
       const cell = cells[i];
 
-      // Skip very dark cells to keep negative space dramatic and readable
-      if (cell.brightness < 0.05 && cell.edge < 0.2 && numbers.mappingMode !== 'random-texture') {
+      // Skip very dark background cells so negative space stays clean & face pops
+      if (cell.brightness < 0.08 && cell.edge < 0.22 && numbers.mappingMode !== 'random-texture') {
         continue;
       }
 
       let x = cell.x;
       let y = cell.y;
-      let alpha = numbers.opacity * clamp(0.18 + cell.brightness * 0.92 + cell.edge * 0.25, 0, 1);
+      let alpha = numbers.opacity * clamp(0.14 + cell.brightness * 0.90 + cell.edge * 0.22, 0, 1);
       let char = cell.char;
       let scale = cell.scale;
 

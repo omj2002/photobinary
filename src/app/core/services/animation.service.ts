@@ -2,9 +2,10 @@ import { Injectable, signal } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class AnimationService {
-  readonly isPlaying = signal(true);
-  readonly currentTime = signal(0);
-  readonly progress = signal(0);
+  // Default state: PAUSED on the completed final portrait (progress = 1)
+  readonly isPlaying = signal(false);
+  readonly currentTime = signal(5);
+  readonly progress = signal(1);
   readonly duration = signal(5);
   readonly speed = signal(1.0);
   readonly loop = signal(true);
@@ -53,7 +54,7 @@ export class AnimationService {
   }
 
   play(): void {
-    if (this.progress() >= 1 && !this.loop()) {
+    if (this.progress() >= 0.999) {
       this.currentTime.set(0);
       this.progress.set(0);
     }
@@ -72,12 +73,21 @@ export class AnimationService {
     }
   }
 
+  /** Stop returns to the completed static portrait and stays paused. */
   stop(): void {
     this.isPlaying.set(false);
-    this.currentTime.set(0);
-    this.progress.set(0);
+    this.progress.set(1);
+    this.currentTime.set(this.duration());
   }
 
+  /** Show final completed portrait immediately without autoplaying. */
+  showCompleted(): void {
+    this.isPlaying.set(false);
+    this.progress.set(1);
+    this.currentTime.set(this.duration());
+  }
+
+  /** Restart animation from the beginning and play. */
   reset(): void {
     this.currentTime.set(0);
     this.progress.set(0);

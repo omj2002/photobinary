@@ -1,4 +1,14 @@
-export type NumberMode = 'digits' | 'random' | 'binary' | 'custom';
+export type NumberMode =
+  | 'digits'
+  | 'alphanumeric'
+  | 'reverse-digits'
+  | 'random'
+  | 'binary'
+  | 'custom';
+
+export type PortraitQuality = 'standard' | 'high' | 'ultra';
+
+export type BlendMode = 'none' | 'underlay' | 'highlights';
 
 export type MappingMode =
   | 'brightness'
@@ -33,12 +43,15 @@ export type CropPreset = 'free' | '1:1' | '4:5' | '16:9' | '3:4';
 export interface NumberSettings {
   mode: NumberMode;
   customSequence: string;
-  density: number; // 20..120 columns/scale factor
+  density: number; // 24..140 columns
   fontSize: number; // 6..24 px
   fontFamily: string;
   letterSpacing: number; // -2..8 px
   opacity: number; // 0.1..1
   mappingMode: MappingMode;
+  quality: PortraitQuality;
+  facialDetail: number; // 0..100
+  edgeIntensity: number; // 0..100
 }
 
 export interface ImageSettings {
@@ -54,6 +67,8 @@ export interface ImageSettings {
   panX: number; // -100..100
   panY: number; // -100..100
   zoomImage: number; // 1..2.5
+  originalBlend: number; // 0..65 (% opacity)
+  blendMode: BlendMode;
 }
 
 export interface ColorSettings {
@@ -146,42 +161,47 @@ export const DEFAULT_STUDIO_SETTINGS: StudioSettings = {
   numbers: {
     mode: 'digits',
     customSequence: '0123456789',
-    density: 72,
-    fontSize: 11,
+    density: 82,
+    fontSize: 10,
     fontFamily: "'JetBrains Mono', monospace",
     letterSpacing: 0,
     opacity: 0.96,
     mappingMode: 'adaptive-density',
+    quality: 'high',
+    facialDetail: 75,
+    edgeIntensity: 55,
   },
   image: {
-    brightness: 6,
-    contrast: 22,
+    brightness: 4,
+    contrast: 18,
     exposure: 0,
     gamma: 1.0,
     saturation: 0,
-    grayscale: false,
-    sharpness: 25,
+    grayscale: true,
+    sharpness: 30,
     invert: false,
     cropPreset: 'free',
     panX: 0,
     panY: 0,
     zoomImage: 1.0,
+    originalBlend: 0,
+    blendMode: 'none',
   },
   color: {
-    mode: 'cyan',
-    customColor: '#22d3ee',
-    backgroundColor: '#05070c',
+    mode: 'monochrome',
+    customColor: '#e4e4e7',
+    backgroundColor: '#0b0c10',
     transparentBackground: false,
   },
   animation: {
     preset: 'digital-reveal',
     speed: 1.0,
-    movement: 35,
-    particleIntensity: 40,
+    movement: 20,
+    particleIntensity: 25,
     revealDuration: 5,
     direction: 'down',
     loop: true,
-    randomMovement: true,
+    randomMovement: false,
     threeParticles: false,
   },
 };

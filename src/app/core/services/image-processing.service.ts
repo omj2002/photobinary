@@ -131,9 +131,11 @@ export class ImageProcessingService {
 
     const imgData = ctx.getImageData(0, 0, sw, sh);
 
-    const cols = clamp(Math.round(numbers.density), 20, 140);
-    const cellAspect = 0.72; // monospace digits are taller than wide
-    const rows = clamp(Math.round((cols * (canvasHeight / canvasWidth)) * cellAspect), 16, 130);
+    const qualityMultiplier =
+      numbers.quality === 'ultra' ? 1.25 : numbers.quality === 'standard' ? 0.82 : 1.0;
+    const cols = clamp(Math.round(numbers.density * qualityMultiplier), 24, 150);
+    const cellAspect = 0.74; // monospace digits are taller than wide
+    const rows = clamp(Math.round((cols * (canvasHeight / canvasWidth)) * cellAspect), 18, 135);
 
     if (this.worker) {
       const id = ++this.requestId;
@@ -154,6 +156,8 @@ export class ImageProcessingService {
               mode: numbers.mode,
               customSequence: numbers.customSequence,
               mappingMode: numbers.mappingMode,
+              facialDetail: numbers.facialDetail,
+              edgeIntensity: numbers.edgeIntensity,
             },
             image: {
               brightness: image.brightness,

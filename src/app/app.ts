@@ -45,12 +45,14 @@ import {
 import {
   AnimationDirection,
   AnimationPreset,
+  BlendMode,
   ColorMode,
   CropPreset,
   DEFAULT_STUDIO_SETTINGS,
   ExportOptions,
   MappingMode,
   NumberMode,
+  PortraitQuality,
   ProcessedGrid,
   RecentImage,
   StudioPreset,
@@ -127,7 +129,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   projectName = signal('Untitled Numeric Portrait');
   settings = signal<StudioSettings>(structuredClone(DEFAULT_STUDIO_SETTINGS));
   activeTab = signal<'numbers' | 'image' | 'color' | 'animation'>('numbers');
-  activePresetId = signal<string>('cyber-blue');
+  activePresetId = signal<string>('minimal-mono');
   customPresets = signal<StudioPreset[]>([]);
   recentImages = signal<RecentImage[]>([]);
 
@@ -287,7 +289,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
 
       await this.reprocessGrid();
-      this.anim.reset();
+      // Always display the completed final portrait and stay PAUSED
+      this.anim.showCompleted();
     } catch (err) {
       this.errorMessage.set(err instanceof Error ? err.message : 'Image loading failed.');
     } finally {
@@ -376,7 +379,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.numberEngine.renderFrame(ctx, this.processedGrid, this.settings(), progress, elapsed);
+      this.numberEngine.renderFrame(ctx, this.processedGrid, this.settings(), progress, elapsed, {
+        sourceImage: this.currentImgElement,
+      });
       ctx.restore();
 
       if (this.settings().animation.threeParticles) {
@@ -480,7 +485,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     if (key === 'speed') this.anim.speed.set(value as number);
     if (key === 'revealDuration') this.anim.duration.set(value as number);
     if (key === 'loop') this.anim.loop.set(value as boolean);
-    if (key === 'preset') this.anim.reset();
+    if (key === 'preset') this.anim.showCompleted();
     if (key === 'threeParticles') {
       if (value) {
         setTimeout(() => this.initThree(), 0);
@@ -504,7 +509,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.anim.speed.set(next.animation.speed);
     this.anim.duration.set(next.animation.revealDuration);
     this.anim.loop.set(next.animation.loop);
-    this.anim.reset();
+    this.anim.showCompleted();
     this.scheduleReprocess(20);
     this.showToast(`Applied "${preset.name}" preset`);
   }
@@ -555,7 +560,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.anim.speed.set(1.0);
     this.anim.duration.set(5);
     this.anim.loop.set(true);
-    this.anim.reset();
+    this.anim.showCompleted();
     this.scheduleReprocess(20);
     this.showToast('All settings reset to defaults');
   }
@@ -646,4 +651,6 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   asMappingMode(v: string): MappingMode { return v as MappingMode; }
   asAnimationPreset(v: string): AnimationPreset { return v as AnimationPreset; }
   asDirection(v: string): AnimationDirection { return v as AnimationDirection; }
+  asQuality(v: string): PortraitQuality { return v as PortraitQuality; }
+  asBlendMode(v: string): BlendMode { return v as BlendMode; }
 }

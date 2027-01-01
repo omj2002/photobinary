@@ -432,11 +432,56 @@
         @if (activeTab() === 'numbers') {
           <div class="settings-group">
             <label class="field-label">Character Set</label>
-            <div class="pill-grid cols-2">
-              <button type="button" class="pill-btn" [class.active]="settings().numbers.mode === 'digits'" (click)="updateNumber('mode', 'digits')">0–9 Digits</button>
-              <button type="button" class="pill-btn" [class.active]="settings().numbers.mode === 'binary'" (click)="updateNumber('mode', 'binary')">0/1 Binary</button>
-              <button type="button" class="pill-btn" [class.active]="settings().numbers.mode === 'random'" (click)="updateNumber('mode', 'random')">Random</button>
-              <button type="button" class="pill-btn" [class.active]="settings().numbers.mode === 'custom'" (click)="updateNumber('mode', 'custom')">Custom</button>
+            <select
+              class="select-input"
+              [ngModel]="settings().numbers.mode"
+              (ngModelChange)="updateNumber('mode', asNumberMode($event))"
+            >
+              <option value="digits">0–9 Digits (Best Balance)</option>
+              <option value="alphanumeric">0–9 + A–Z (High Detail)</option>
+              <option value="reverse-digits">9–0 Reverse Weight</option>
+              <option value="binary">0 / 1 Binary</option>
+              <option value="random">Random Digits</option>
+              <option value="custom">Custom Sequence</option>
+            </select>
+
+            <div class="control-row mt-8">
+              <label class="field-label">Portrait Quality</label>
+              <div class="pill-grid cols-3">
+                <button type="button" class="pill-btn" [class.active]="settings().numbers.quality === 'standard'" (click)="updateNumber('quality', 'standard')">Standard</button>
+                <button type="button" class="pill-btn" [class.active]="settings().numbers.quality === 'high'" (click)="updateNumber('quality', 'high')">High</button>
+                <button type="button" class="pill-btn" [class.active]="settings().numbers.quality === 'ultra'" (click)="updateNumber('quality', 'ultra')">Ultra</button>
+              </div>
+            </div>
+
+            <div class="control-row mt-8">
+              <div class="control-label">
+                <span>Facial Detail Preservation</span>
+                <span class="value tabular-nums">{{ settings().numbers.facialDetail }}%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                [ngModel]="settings().numbers.facialDetail"
+                (ngModelChange)="updateNumber('facialDetail', +$event)"
+              />
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <span>Edge Intensity</span>
+                <span class="value tabular-nums">{{ settings().numbers.edgeIntensity }}%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                [ngModel]="settings().numbers.edgeIntensity"
+                (ngModelChange)="updateNumber('edgeIntensity', +$event)"
+              />
             </div>
 
             @if (settings().numbers.mode === 'custom') {
@@ -608,6 +653,36 @@
                 <span class="toggle-slider"></span>
               </label>
             </div>
+
+            <div class="control-row mt-10">
+              <label class="field-label">Original Photo Blend</label>
+              <select
+                class="select-input"
+                [ngModel]="settings().image.blendMode"
+                (ngModelChange)="updateImage('blendMode', asBlendMode($event))"
+              >
+                <option value="none">Numeric Portrait Only</option>
+                <option value="underlay">Subtle Photo Underlay</option>
+                <option value="highlights">Photo Highlights</option>
+              </select>
+            </div>
+
+            @if (settings().image.blendMode !== 'none') {
+              <div class="control-row">
+                <div class="control-label">
+                  <span>Blend Opacity</span>
+                  <span class="value tabular-nums">{{ settings().image.originalBlend }}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="65"
+                  step="1"
+                  [ngModel]="settings().image.originalBlend"
+                  (ngModelChange)="updateImage('originalBlend', +$event)"
+                />
+              </div>
+            }
           </div>
         }
 
