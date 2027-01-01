@@ -90,8 +90,8 @@ export class ImageProcessingService {
     numbers: NumberSettings,
     image: ImageSettings
   ): Promise<ProcessedGrid> {
-    // Draw cropped/panned/zoomed image into an offscreen sampling canvas
-    const maxSampleDim = 420;
+    // Draw cropped/panned/zoomed image into a high-res offscreen sampling canvas
+    const maxSampleDim = 640;
     const scale = Math.min(1, maxSampleDim / Math.max(canvasWidth, canvasHeight));
     const sw = Math.max(40, Math.round(canvasWidth * scale));
     const sh = Math.max(40, Math.round(canvasHeight * scale));
@@ -132,10 +132,10 @@ export class ImageProcessingService {
     const imgData = ctx.getImageData(0, 0, sw, sh);
 
     const qualityMultiplier =
-      numbers.quality === 'ultra' ? 1.25 : numbers.quality === 'standard' ? 0.82 : 1.0;
-    const cols = clamp(Math.round(numbers.density * qualityMultiplier), 24, 150);
-    const cellAspect = 0.74; // monospace digits are taller than wide
-    const rows = clamp(Math.round((cols * (canvasHeight / canvasWidth)) * cellAspect), 18, 135);
+      numbers.quality === 'ultra' ? 1.35 : numbers.quality === 'standard' ? 0.72 : 1.0;
+    const cols = clamp(Math.round(numbers.density * qualityMultiplier), 32, 240);
+    const cellAspect = 0.92; // tight, dense stipple aspect for micro-digits
+    const rows = clamp(Math.round((cols * (canvasHeight / canvasWidth)) * cellAspect), 24, 240);
 
     if (this.worker) {
       const id = ++this.requestId;

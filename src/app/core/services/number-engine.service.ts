@@ -66,14 +66,17 @@ export class NumberEngineService {
     for (let i = 0; i < cells.length; i++) {
       const cell = cells[i];
 
-      // Skip very dark background cells so negative space stays clean & face pops
-      if (cell.brightness < 0.08 && cell.edge < 0.22 && numbers.mappingMode !== 'random-texture') {
+      // Skip very dark background cells so portrait floats cleanly out of pure black
+      if (cell.brightness < 0.04 && cell.edge < 0.2 && numbers.mappingMode !== 'random-texture') {
         continue;
       }
 
-      let x = cell.x;
-      let y = cell.y;
-      let alpha = numbers.opacity * clamp(0.14 + cell.brightness * 0.90 + cell.edge * 0.22, 0, 1);
+      // Subtle organic micro-jitter so digits form a natural stipple rather than rigid stripes
+      const jitterX = (cell.seed - 0.5) * cellWidth * 0.35;
+      const jitterY = (((cell.seed * 7.3) % 1) - 0.5) * cellHeight * 0.35;
+      let x = cell.x + jitterX;
+      let y = cell.y + jitterY;
+      let alpha = numbers.opacity * clamp(0.18 + cell.brightness * 0.92 + cell.edge * 0.18, 0, 1);
       let char = cell.char;
       let scale = cell.scale;
 

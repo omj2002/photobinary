@@ -519,9 +519,9 @@
               </div>
               <input
                 type="range"
-                min="24"
-                max="120"
-                step="2"
+                min="40"
+                max="220"
+                step="5"
                 [ngModel]="settings().numbers.density"
                 (ngModelChange)="updateNumber('density', +$event)"
               />
@@ -534,7 +534,7 @@
               </div>
               <input
                 type="range"
-                min="6"
+                min="4"
                 max="24"
                 step="1"
                 [ngModel]="settings().numbers.fontSize"
